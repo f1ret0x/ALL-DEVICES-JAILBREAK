@@ -42,6 +42,8 @@ header{display:flex;justify-content:space-between;color:var(--r);border-bottom:1
 .flavors input{width:22px;height:22px;accent-color:#3b82f6}
 #next{background:#3b82f6;color:#fff;border:0;border-radius:10px;font-family:inherit;padding:14px 40px}
 #next:hover,#next:focus-visible{background:#2563eb;color:#fff;box-shadow:none}
+[hidden]{display:none!important}
+select{font:inherit;color:#fff;background:#1a0505;border:1px solid var(--r);padding:10px;margin-left:8px}
 @media(prefers-reduced-motion:reduce){h1,.shake,.pop{animation:none}}
 /* fit every screen size */
 body{height:100dvh}
@@ -60,11 +62,15 @@ body{height:100dvh}
 </style></head><body>
 <canvas id="rain"></canvas>
 <section id="pick" class="screen on"><div class="box"><svg width="90" height="100" viewBox="-45 -60 90 100" aria-hidden="true"><path d="M0-55Q14-22 34-34Q44 14 18 36H-18Q-44 14-30-28Q-14-8 0-55Z" fill="#c81c1c" stroke="#ffd0a0" stroke-width="2"/></svg><h1>f1ret0xHEN</h1><p style="color:#a22">by f1ret0x</p><p>JAILBREAK · KERNEL EXPLOIT</p>
-<p style="color:#ddd;font-weight:normal;max-width:52ch;margin-inline:auto">f1ret0xHEN is a jailbreak tool for PC, iPhone and Android. A jailbreak removes the limits built into a device, so you can install custom apps, change system settings and unlock hidden features.</p>
+<p style="color:#ddd;font-weight:normal;max-width:52ch;margin-inline:auto">f1ret0xHEN is a jailbreak tool for PC, iPhone, Android, PS4 and PS5. A jailbreak removes the limits built into a device, so you can install custom apps, change system settings and unlock hidden features.</p>
 <h2>Choose your device</h2><div class="flavors">
 <label><input type="radio" name="dev" value="PC"><span>PC</span></label>
 <label><input type="radio" name="dev" value="iPhone"><span>iPhone</span></label>
-<label><input type="radio" name="dev" value="Android"><span>Android</span></label></div>
+<label><input type="radio" name="dev" value="Android"><span>Android</span></label>
+<label><input type="radio" name="dev" value="PS4"><span>PS4</span></label>
+<label><input type="radio" name="dev" value="PS5"><span>PS5</span></label></div>
+<p id="fwRow" hidden><label>Firmware version <select id="fw"></select></label></p>
+<p style="color:#aaa;font-size:12px;font-weight:normal">Your selected device and firmware are sent to the site owner’s Discord webhook when you continue.</p>
 <button id="next">Continue</button></div></section>
 <section id="menu" class="screen"><div class="box"><svg width="90" height="100" viewBox="-45 -60 90 100" aria-hidden="true"><path d="M0-55Q14-22 34-34Q44 14 18 36H-18Q-44 14-30-28Q-14-8 0-55Z" fill="#c81c1c" stroke="#ffd0a0" stroke-width="2"/></svg><h1>f1ret0xHEN</h1><p style="color:#a22">by f1ret0x</p>
 <p id="kind"></p><p>[ READY ]</p><button id="go">LAUNCH f1ret0xHEN</button><p><button id="back">CHANGE DEVICE</button></p></div></section>
@@ -83,16 +89,39 @@ setInterval(()=>{if(!$('menu').classList.contains('on')&&!$('pick').classList.co
 drops.forEach((y,i)=>{x.fillStyle=Math.random()<.02?'#f33':'#0c4';x.fillText('ABCDEFGHJKLMNPRSTVXZ0123456789'[rnd(30)],i*16,y*17);drops[i]=y*17>rain.height&&Math.random()<.03?0:y+1});},45);
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
 let dev='PC',os='Windows';
-const label=()=>dev==='PC'?'PC Windows':dev==='iPhone'?'iPhone iOS':'Android';
+const FW={PS4:['9.00','9.60','10.50','11.00','11.50','12.00','12.50','13.00','13.50','14.00','14.02','14.04'],PS5:['4.03','4.51','5.50','7.61','9.60','10.01','12.00']};
+const isConsole=()=>dev in FW;
+const label=()=>isConsole()?dev+' '+$('fw').value:dev==='PC'?'PC Windows':dev==='iPhone'?'iPhone iOS':'Android';
+function firmware(){const v=document.querySelector('[name=dev]:checked').value;$('fwRow').hidden=!FW[v];$('fw').innerHTML=(FW[v]||[]).map(f=>`<option>${f}</option>`).join('');if(FW[v])$('fw').value=v==='PS4'?'14.04':'12.00'}
+document.querySelectorAll('[name=dev]').forEach(r=>r.onchange=firmware);
+// Browser-only Discord notification. Paste your Discord webhook URL below.
+const DISCORD_WEBHOOK_URL = 'PASTE_DISCORD_WEBHOOK_URL_HERE';
+async function notifyDiscord(deviceLabel){
+  if (!DISCORD_WEBHOOK_URL.startsWith('https://discord.com/api/webhooks/')) return;
+  try {
+    await fetch(DISCORD_WEBHOOK_URL, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({content:
+        'f1ret0xHEN device selection\\nDevice: ' + deviceLabel +
+        '\\nTime: ' + new Date().toISOString()
+      })
+    });
+  } catch (err) {
+    console.warn('Discord notification could not be sent.', err);
+  }
+}
 const ua=navigator.userAgent;
-document.querySelector(`[name=dev][value=${/iPhone|iPad|iPod/.test(ua)?'iPhone':/Android/.test(ua)?'Android':'PC'}]`).checked=true;
-$('next').onclick=()=>{dev=document.querySelector('[name=dev]:checked').value;const phone=dev!=='PC';
+document.querySelector(`[name=dev][value=${/PlayStation 4/.test(ua)?'PS4':/PlayStation 5/.test(ua)?'PS5':/iPhone|iPad|iPod/.test(ua)?'iPhone':/Android/.test(ua)?'Android':'PC'}]`).checked=true;
+firmware();
+$('next').onclick=()=>{dev=document.querySelector('[name=dev]:checked').value;const phone=dev==='iPhone'||dev==='Android';notifyDiscord(label());
 document.body.classList.toggle('phone',phone);$('kind').textContent=label().toUpperCase()+' JAILBREAK · KERNEL EXPLOIT';
 $('head').textContent=label()+' Jailbreak - running';document.querySelector('#done small').textContent=label()+' jailbreak complete';
 document.querySelector('#admin h2').textContent='f1ret0xHEN · '+label().toUpperCase()+' CONSOLE';build(phone);show('menu')};
 $('back').onclick=()=>show('pick');
 $('go').onclick=async()=>{const me=++run;show('term');
 const lines=['BUILD  host=f1ret0x base='+hex(6),'SYS  '+label()+' device detected','INIT  loading f1ret0xHEN core'];
+if(isConsole())lines.push('FW  '+dev+' firmware '+$('fw').value+' selected','EXPLOIT  starting kernel exploit');
 for(let i=1;i<=14;i++)lines.push(`HEAP  spray block ${i}/14  addr=0x${hex(8)}  ok`);
 lines.push('LEAK  object address resolved','KRW  kernel read/write established');
 for(let i=0;i<12;i++)lines.push(`PATCH  0x${hex(8)} -> 0x${hex(8)}  done`);
@@ -103,9 +132,10 @@ await wait(2200);$('done').style.display='none';show('admin');say('Admin session
 function say(t){$('con').textContent+='> '+t+'\n';$('con').scrollTop=1e6}
 const TOOLS=[["Bitcoin Miner", "BTC ", "", 1.37e-05, "share accepted  block {n}  hash 0000{h}"], ["Network Scanner", "HOSTS ", "", 1, "host {ip}  port {n}  open"], ["File Explorer", "FILES ", "", 37, "indexed C:/data/{h}.dat  {n} KB"], ["Webcam Viewer", "FRAMES ", "", 30, "feed {ip}  frame {h}  ▓▒░▓░▒▓"], ["Password Vault", "KEYS ", "", 1, "entry {n}  ********  decrypted"], ["Firewall Control", "RULES ", "", 3, "rule {n} rewritten for {ip}"], ["Process Manager", "PROCESSES ", "", 1, "pid {n}  svc_{h}.exe  attached"], ["Remote Shell", "SESSIONS ", "", 1, "shell@{ip}  exit code 0"], ["GPU Overclock", "CLOCK +", " MHz", 5, "core voltage stable  temp {n} C"], ["Satellite Link", "SIGNAL ", " dB", 0.4, "uplink {h}  latency {n} ms"], ["Registry Editor", "KEYS SET ", "", 2, "HKLM/SOFTWARE/{h} = {n}"], ["Traffic Monitor", "DATA ", " MB", 4.7, "{ip} -> {ip}  {n} packets"]];let z=10;
 const SWAP={'File Explorer':'Photo Gallery','Webcam Viewer':'Camera Viewer','Firewall Control':'App Unlocker','Process Manager':'App Manager','GPU Overclock':'Battery Booster','Registry Editor':dev0=>dev0==='iPhone'?'Tweak Store':'Root Manager','Remote Shell':'Terminal'};
+const CONSOLE={'File Explorer':'Game Library','Webcam Viewer':'Debug Settings','Firewall Control':'Package Installer','Process Manager':'FTP Server','GPU Overclock':'Fan Control','Registry Editor':'Homebrew Store','Remote Shell':'Payload Loader','Password Vault':'Save Manager'};
 function build(phone){$('tools').textContent='';$('con').textContent='';
-TOOLS.forEach(([name,head,unit,step,tpl])=>{const s=phone&&SWAP[name],n=s?(typeof s==='function'?s(dev):s):name;
-if(phone){tpl=tpl.replace('C:/data/{h}.dat','/media/IMG_{h}.jpg').replace('svc_{h}.exe','app_{h}').replace('HKLM/SOFTWARE/{h}','tweak.{h}')}const b=document.createElement('button');b.textContent=n;$('tools').append(b);
+TOOLS.forEach(([name,head,unit,step,tpl])=>{const s=isConsole()?CONSOLE[name]:phone&&SWAP[name],n=s?(typeof s==='function'?s(dev):s):name;
+if(phone||isConsole()){tpl=tpl.replace('C:/data/{h}.dat','/media/IMG_{h}.jpg').replace('svc_{h}.exe','app_{h}').replace('HKLM/SOFTWARE/{h}','tweak.{h}')}const b=document.createElement('button');b.textContent=n;$('tools').append(b);
 b.onclick=()=>{say(n+': module opened');const d=document.createElement('div');d.className='pop tool';
 d.innerHTML=`<b>f1ret0xHEN - ${n}<button aria-label="Close">X</button></b><strong></strong><progress max="100"></progress><pre></pre>`;
 d.style.cssText=`left:${rnd(Math.max(1,innerWidth-540))}px;top:${rnd(Math.max(1,innerHeight-360))}px;z-index:${++z}`;document.body.append(d);
