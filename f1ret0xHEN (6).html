@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>f1ret0xHEN</title>
+<style>
+:root{color-scheme:dark;--r:#ff1a1a;--g:#00ff66}
+*{box-sizing:border-box;margin:0}
+body{background:#000;color:var(--g);font:bold 15px "Courier New",monospace;height:100vh;overflow:hidden}
+canvas#rain{position:fixed;inset:0}
+.screen{position:fixed;inset:0;display:none;padding:20px;overflow:auto}
+.on{display:flex;flex-direction:column}
+#menu.on{align-items:center;justify-content:center}
+.box{background:#000e;border:2px solid var(--r);box-shadow:0 0 50px #f00a,inset 0 0 30px #f003;padding:40px;text-align:center;max-width:760px;width:100%}
+h1{color:var(--r);font-size:clamp(30px,7vw,66px);letter-spacing:.2em;text-shadow:0 0 20px var(--r);animation:gl 3s infinite}
+@keyframes gl{0%,90%,100%{transform:none}92%{transform:translateX(-6px) skewX(15deg);text-shadow:6px 0 #0ff,-6px 0 #f0f}95%{transform:translateX(6px)}}
+button{font:inherit;color:var(--r);background:#120000;border:1px solid var(--r);padding:14px 24px;cursor:pointer;letter-spacing:.1em}
+button:hover,button:focus-visible{background:var(--r);color:#000;box-shadow:0 0 25px var(--r)}
+p{margin:16px 0}
+pre{white-space:pre-wrap;font:inherit;line-height:1.5}
+#done{position:fixed;inset:0;display:none;place-items:center;background:#0008;text-align:center;text-shadow:0 0 40px var(--g)}
+.pop{position:fixed;width:260px;background:#000;border:1px solid var(--r);box-shadow:0 0 25px #f009;z-index:5;animation:in .2s}
+.pop b{display:block;background:var(--r);color:#000;padding:3px 8px}.pop div{padding:26px;text-align:center}
+@keyframes in{from{transform:scale(0)}}
+.shake{animation:sh .1s infinite}@keyframes sh{50%{transform:translate(5px,-4px)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+#mon{width:100%;height:150px;flex:none;border:1px solid #400}
+#con{flex:1;min-height:130px;overflow:auto;border:1px solid #040;padding:10px}
+header{display:flex;justify-content:space-between;color:var(--r);border-bottom:1px solid #400;padding-bottom:10px}
+#done>div{background:#000;border:3px solid var(--g);padding:30px 60px;font-size:clamp(30px,6vw,54px)}small{display:block;font-size:18px}
+.tool{width:min(540px,94vw);height:360px;display:flex;flex-direction:column;text-align:center;resize:both;overflow:hidden}.tool b{cursor:move;touch-action:none;display:flex;justify-content:space-between}.tool b button{padding:0 8px}.tool strong{font-size:28px;padding:10px}.tool progress{width:92%;margin:auto;accent-color:var(--g)}.tool pre{flex:1;overflow:auto;text-align:left;padding:10px}
+.screen,#done{padding-bottom:max(20px,env(safe-area-inset-bottom));padding-top:max(20px,env(safe-area-inset-top))}
+#menu.on,#pick.on{justify-content:safe center}
+.phone .screen{left:50%;right:auto;width:min(100%,430px);transform:translateX(-50%);font-size:13px}
+.phone .box{padding:24px 14px}.phone h1{font-size:34px;letter-spacing:.08em}.phone h2{font-size:18px}
+.phone button{padding:12px 8px;letter-spacing:0;min-height:44px}.phone .grid{grid-template-columns:1fr 1fr;gap:8px}
+.phone .pop{width:170px;font-size:12px}
+.phone .pop.tool{width:min(400px,94vw);height:min(330px,70vh);left:50%!important;top:50%!important;transform:translate(-50%,-50%);resize:none;animation:none}
+.phone .tool b button{min-height:32px;min-width:44px}
+#menu.on,#pick.on{align-items:center;justify-content:safe center}
+#term,#admin{padding-left:max(16px,calc((100% - 1100px)/2));padding-right:max(16px,calc((100% - 1100px)/2))}
+.card{width:min(720px,100%);background:#1f2937;color:#fff;border-radius:12px;padding:32px 24px;text-align:center;font-family:Arial,Helvetica,sans-serif}
+.flavors{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:24px 0}
+.flavors label{flex:1 1 150px;display:flex;align-items:center;justify-content:center;gap:10px;background:#2d3748;border-radius:10px;padding:16px;cursor:pointer;font-size:22px}
+.flavors input{width:22px;height:22px;accent-color:#3b82f6}
+#next{background:#3b82f6;color:#fff;border:0;border-radius:10px;font-family:inherit;padding:14px 40px}
+#next:hover,#next:focus-visible{background:#2563eb;color:#fff;box-shadow:none}
+@media(prefers-reduced-motion:reduce){h1,.shake,.pop{animation:none}}
+/* fit every screen size */
+body{height:100dvh}
+#menu,#pick{padding:clamp(8px,3vmin,20px)}
+.box{padding:clamp(14px,4vmin,40px) clamp(12px,4vw,40px);margin:auto;flex:none}
+.box svg{width:auto;height:clamp(48px,14vmin,100px)}
+.box h1,.phone .box h1{font-size:clamp(26px,min(9vw,10vmin),66px);letter-spacing:.08em;overflow-wrap:anywhere}
+.box p{margin:clamp(6px,1.6vmin,16px) 0}
+.flavors{margin:clamp(10px,2vmin,24px) 0;gap:clamp(8px,2vw,16px)}
+.flavors label{flex:1 1 120px;font-size:clamp(16px,4vmin,22px);padding:clamp(10px,2vmin,16px) 8px;background:#1a0505;border:1px solid #700;color:#fff}
+.flavors label:has(:checked){border-color:var(--r);box-shadow:0 0 18px #f006}
+.flavors input,#next{accent-color:var(--r)}
+#next{background:#120000;color:var(--r);border:1px solid var(--r);border-radius:0;font-family:inherit}
+#next:hover,#next:focus-visible{background:var(--r);color:#000}
+.phone .box h1{font-size:clamp(26px,min(8vw,10vmin),36px)}
+</style></head><body>
+<canvas id="rain"></canvas>
+<section id="pick" class="screen on"><div class="box"><svg width="90" height="100" viewBox="-45 -60 90 100" aria-hidden="true"><path d="M0-55Q14-22 34-34Q44 14 18 36H-18Q-44 14-30-28Q-14-8 0-55Z" fill="#c81c1c" stroke="#ffd0a0" stroke-width="2"/></svg><h1>f1ret0xHEN</h1><p style="color:#a22">by f1ret0x</p><p>JAILBREAK · KERNEL EXPLOIT</p>
+<p style="color:#ddd;font-weight:normal;max-width:52ch;margin-inline:auto">f1ret0xHEN is a jailbreak tool for PC, iPhone and Android. A jailbreak removes the limits built into a device, so you can install custom apps, change system settings and unlock hidden features.</p>
+<h2>Choose your device</h2><div class="flavors">
+<label><input type="radio" name="dev" value="PC"><span>PC</span></label>
+<label><input type="radio" name="dev" value="iPhone"><span>iPhone</span></label>
+<label><input type="radio" name="dev" value="Android"><span>Android</span></label></div>
+<button id="next">Continue</button></div></section>
+<section id="menu" class="screen"><div class="box"><svg width="90" height="100" viewBox="-45 -60 90 100" aria-hidden="true"><path d="M0-55Q14-22 34-34Q44 14 18 36H-18Q-44 14-30-28Q-14-8 0-55Z" fill="#c81c1c" stroke="#ffd0a0" stroke-width="2"/></svg><h1>f1ret0xHEN</h1><p style="color:#a22">by f1ret0x</p>
+<p id="kind"></p><p>[ READY ]</p><button id="go">LAUNCH f1ret0xHEN</button><p><button id="back">CHANGE DEVICE</button></p></div></section>
+<section id="term" class="screen"><header><b>f1ret0xHEN</b><span>by f1ret0x</span></header><p id="mem"></p><h2 id="head">PC Windows Jailbreak - running</h2><pre id="log"></pre></section>
+<div id="done"><div>SUCCESSFUL<small></small></div></div>
+<section id="admin" class="screen"><h2 style="color:var(--r)"></h2><p id="stats"></p>
+<canvas id="mon"></canvas><div class="grid" id="tools"></div><pre id="con"></pre></section>
+<script>
+const $=id=>document.getElementById(id), rnd=n=>Math.random()*n|0;
+const hex=n=>Array.from({length:n},()=>rnd(16).toString(16)).join('');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const rain=$('rain'),x=rain.getContext('2d');let drops=[],run=0;
+function size(){rain.width=innerWidth;rain.height=innerHeight;drops=Array.from({length:Math.ceil(innerWidth/16)},()=>rnd(60)-30)}
+addEventListener('resize',size);size();
+setInterval(()=>{if(!$('menu').classList.contains('on')&&!$('pick').classList.contains('on'))return x.clearRect(0,0,rain.width,rain.height);x.fillStyle='rgba(0,0,0,.09)';x.fillRect(0,0,rain.width,rain.height);x.font='bold 15px monospace';
+drops.forEach((y,i)=>{x.fillStyle=Math.random()<.02?'#f33':'#0c4';x.fillText('ABCDEFGHJKLMNPRSTVXZ0123456789'[rnd(30)],i*16,y*17);drops[i]=y*17>rain.height&&Math.random()<.03?0:y+1});},45);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+let dev='PC',os='Windows';
+const label=()=>dev==='PC'?'PC Windows':dev==='iPhone'?'iPhone iOS':'Android';
+const ua=navigator.userAgent;
+document.querySelector(`[name=dev][value=${/iPhone|iPad|iPod/.test(ua)?'iPhone':/Android/.test(ua)?'Android':'PC'}]`).checked=true;
+$('next').onclick=()=>{dev=document.querySelector('[name=dev]:checked').value;const phone=dev!=='PC';
+document.body.classList.toggle('phone',phone);$('kind').textContent=label().toUpperCase()+' JAILBREAK · KERNEL EXPLOIT';
+$('head').textContent=label()+' Jailbreak - running';document.querySelector('#done small').textContent=label()+' jailbreak complete';
+document.querySelector('#admin h2').textContent='f1ret0xHEN · '+label().toUpperCase()+' CONSOLE';build(phone);show('menu')};
+$('back').onclick=()=>show('pick');
+$('go').onclick=async()=>{const me=++run;show('term');
+const lines=['BUILD  host=f1ret0x base='+hex(6),'SYS  '+label()+' device detected','INIT  loading f1ret0xHEN core'];
+for(let i=1;i<=14;i++)lines.push(`HEAP  spray block ${i}/14  addr=0x${hex(8)}  ok`);
+lines.push('LEAK  object address resolved','KRW  kernel read/write established');
+for(let i=0;i<12;i++)lines.push(`PATCH  0x${hex(8)} -> 0x${hex(8)}  done`);
+lines.push('PAYLOAD  f1ret0xHEN injected','DONE  all stages completed');
+for(const[i,l]of lines.entries()){await wait(60+rnd(220));if(me!==run)return;$('log').textContent+=l+'\n';const c=Math.round((i+1)/lines.length*100);$('mem').textContent=`MEM  heap: ${(c*.43).toFixed(1)}%  |  core: slots=400000  |  progress: ${c}%`;$('term').scrollTop=1e6}
+await wait(600);$('head').textContent=label()+' Jailbreak - completed';$('done').style.display='grid';
+await wait(2200);$('done').style.display='none';show('admin');say('Admin session started.')};
+function say(t){$('con').textContent+='> '+t+'\n';$('con').scrollTop=1e6}
+const TOOLS=[["Bitcoin Miner", "BTC ", "", 1.37e-05, "share accepted  block {n}  hash 0000{h}"], ["Network Scanner", "HOSTS ", "", 1, "host {ip}  port {n}  open"], ["File Explorer", "FILES ", "", 37, "indexed C:/data/{h}.dat  {n} KB"], ["Webcam Viewer", "FRAMES ", "", 30, "feed {ip}  frame {h}  ▓▒░▓░▒▓"], ["Password Vault", "KEYS ", "", 1, "entry {n}  ********  decrypted"], ["Firewall Control", "RULES ", "", 3, "rule {n} rewritten for {ip}"], ["Process Manager", "PROCESSES ", "", 1, "pid {n}  svc_{h}.exe  attached"], ["Remote Shell", "SESSIONS ", "", 1, "shell@{ip}  exit code 0"], ["GPU Overclock", "CLOCK +", " MHz", 5, "core voltage stable  temp {n} C"], ["Satellite Link", "SIGNAL ", " dB", 0.4, "uplink {h}  latency {n} ms"], ["Registry Editor", "KEYS SET ", "", 2, "HKLM/SOFTWARE/{h} = {n}"], ["Traffic Monitor", "DATA ", " MB", 4.7, "{ip} -> {ip}  {n} packets"]];let z=10;
+const SWAP={'File Explorer':'Photo Gallery','Webcam Viewer':'Camera Viewer','Firewall Control':'App Unlocker','Process Manager':'App Manager','GPU Overclock':'Battery Booster','Registry Editor':dev0=>dev0==='iPhone'?'Tweak Store':'Root Manager','Remote Shell':'Terminal'};
+function build(phone){$('tools').textContent='';$('con').textContent='';
+TOOLS.forEach(([name,head,unit,step,tpl])=>{const s=phone&&SWAP[name],n=s?(typeof s==='function'?s(dev):s):name;
+if(phone){tpl=tpl.replace('C:/data/{h}.dat','/media/IMG_{h}.jpg').replace('svc_{h}.exe','app_{h}').replace('HKLM/SOFTWARE/{h}','tweak.{h}')}const b=document.createElement('button');b.textContent=n;$('tools').append(b);
+b.onclick=()=>{say(n+': module opened');const d=document.createElement('div');d.className='pop tool';
+d.innerHTML=`<b>f1ret0xHEN - ${n}<button aria-label="Close">X</button></b><strong></strong><progress max="100"></progress><pre></pre>`;
+d.style.cssText=`left:${rnd(Math.max(1,innerWidth-540))}px;top:${rnd(Math.max(1,innerHeight-360))}px;z-index:${++z}`;document.body.append(d);
+const bar=d.querySelector('b'),out=d.querySelector('pre');let k=0;
+const t=setInterval(()=>{k++;const v=k*step,ip=()=>`10.0.${rnd(9)}.${rnd(250)+2}`;
+d.querySelector('strong').textContent=head+(step<.01?v.toFixed(7):Math.round(v).toLocaleString('en'))+unit;
+d.querySelector('progress').value=k*4%100;
+out.textContent=(out.textContent+tpl.replace(/{ip}/g,ip).replace('{n}',rnd(890)+12).replace('{h}',hex(8))+'\n').slice(-2000);out.scrollTop=1e6},250);
+d.querySelector('button').onclick=()=>{clearInterval(t);d.remove()};
+d.onpointerdown=()=>d.style.zIndex=++z;
+bar.onpointerdown=e=>{if(e.target!==bar||dev!=='PC')return;const dx=e.clientX-d.offsetLeft,dy=e.clientY-d.offsetTop;bar.setPointerCapture(e.pointerId);
+bar.onpointermove=m=>{d.style.left=m.clientX-dx+'px';d.style.top=m.clientY-dy+'px'};bar.onpointerup=()=>bar.onpointermove=null}}})}
+const mon=$('mon'),m=mon.getContext('2d');let ang=0,graph=[],tick=0;
+setInterval(()=>{if(!$('admin').classList.contains('on'))return;const w=mon.width=mon.clientWidth;mon.height=150;
+m.strokeStyle='#0a5a22';[20,40,65].forEach(r=>{m.beginPath();m.arc(80,75,r,0,7);m.stroke()});
+ang+=.12;for(let i=0;i<14;i++){m.strokeStyle=`rgba(0,255,80,${1-i/14})`;m.beginPath();m.moveTo(80,75);m.lineTo(80+65*Math.cos(ang-i*.05),75+65*Math.sin(ang-i*.05));m.stroke()}
+graph=[...graph,20+rnd(110)].slice(-60);m.strokeStyle='#f22';m.beginPath();graph.forEach((y,i)=>m.lineTo(170+i*(w-190)/59,140-y));m.stroke();
+if(tick++%12===0)$('stats').textContent=`CPU ${20+rnd(75)}%   RAM ${40+rnd(45)}%   NET ${100+rnd(900)} Mb/s   STATUS: ONLINE`},60);
+addEventListener('keydown',e=>{if(e.key==='Escape')location.reload()});
+</script></body></html>
