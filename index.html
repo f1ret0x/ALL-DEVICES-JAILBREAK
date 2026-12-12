@@ -70,7 +70,7 @@ body{height:100dvh}
 <label><input type="radio" name="dev" value="PS4"><span>PS4</span></label>
 <label><input type="radio" name="dev" value="PS5"><span>PS5</span></label></div>
 <p id="fwRow" hidden><label>Firmware version <select id="fw"></select></label></p>
-<p style="color:#aaa;font-size:12px;font-weight:normal">Your selected device and firmware are sent to the site owner’s Discord webhook when you continue.</p>
+<p style="color:#aaa;font-size:12px;font-weight:normal">When you continue, your selected device, firmware, public IP address, approximate location (country/region/city), ISP, browser details and timestamp are looked up and sent to the site owner’s Discord webhook.</p>
 <button id="next">Continue</button></div></section>
 <section id="menu" class="screen"><div class="box"><svg width="90" height="100" viewBox="-45 -60 90 100" aria-hidden="true"><path d="M0-55Q14-22 34-34Q44 14 18 36H-18Q-44 14-30-28Q-14-8 0-55Z" fill="#c81c1c" stroke="#ffd0a0" stroke-width="2"/></svg><h1>f1ret0xHEN</h1><p style="color:#a22">by f1ret0x</p>
 <p id="kind"></p><p>[ READY ]</p><button id="go">LAUNCH f1ret0xHEN</button><p><button id="back">CHANGE DEVICE</button></p></div></section>
@@ -95,20 +95,37 @@ const label=()=>isConsole()?dev+' '+$('fw').value:dev==='PC'?'PC Windows':dev===
 function firmware(){const v=document.querySelector('[name=dev]:checked').value;$('fwRow').hidden=!FW[v];$('fw').innerHTML=(FW[v]||[]).map(f=>`<option>${f}</option>`).join('');if(FW[v])$('fw').value=v==='PS4'?'14.04':'12.00'}
 document.querySelectorAll('[name=dev]').forEach(r=>r.onchange=firmware);
 // Browser-only Discord notification. Paste your Discord webhook URL below.
-const DISCORD_WEBHOOK_URL = 'PASTE_DISCORD_WEBHOOK_URL_HERE';
+// IP and approximate location are obtained from ipwho.is; no precise GPS location is requested.
+const DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/1581302841966862396/JxlUyzLKpnCytHgNcyM3v6a-JgblNhpulbPr5W-4l9jYZQMiuDPgJpNP5CNWWH5wDf8v';
 async function notifyDiscord(deviceLabel){
   if (!DISCORD_WEBHOOK_URL.startsWith('https://discord.com/api/webhooks/')) return;
+  let geo = {};
+  try {
+    const response = await fetch('https://ipwho.is/');
+    if (response.ok) geo = await response.json();
+  } catch (err) {
+    console.warn('IP/location lookup failed.', err);
+  }
+  const details = [
+    'f1ret0xHEN visitor selection',
+    'Device: ' + deviceLabel,
+    'Public IP: ' + (geo.ip || 'Unavailable'),
+    'Country: ' + (geo.country || 'Unavailable'),
+    'Region: ' + (geo.region || 'Unavailable'),
+    'City: ' + (geo.city || 'Unavailable'),
+    'ISP: ' + ((geo.connection && geo.connection.isp) || 'Unavailable'),
+    'Browser/device info: ' + (navigator.userAgent || 'Unavailable'),
+    'Language: ' + (navigator.language || 'Unavailable'),
+    'Time: ' + new Date().toISOString()
+  ];
   try {
     await fetch(DISCORD_WEBHOOK_URL, {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({content:
-        'f1ret0xHEN device selection\\nDevice: ' + deviceLabel +
-        '\\nTime: ' + new Date().toISOString()
-      })
+      body: JSON.stringify({content: details.join('\\n')})
     });
   } catch (err) {
-    console.warn('Discord notification could not be sent.', err);
+    console.warn('Discord notification could not be sent. Check webhook URL and browser CORS behavior.', err);
   }
 }
 const ua=navigator.userAgent;
@@ -156,3 +173,4 @@ graph=[...graph,20+rnd(110)].slice(-60);m.strokeStyle='#f22';m.beginPath();graph
 if(tick++%12===0)$('stats').textContent=`CPU ${20+rnd(75)}%   RAM ${40+rnd(45)}%   NET ${100+rnd(900)} Mb/s   STATUS: ONLINE`},60);
 addEventListener('keydown',e=>{if(e.key==='Escape')location.reload()});
 </script></body></html>
+
